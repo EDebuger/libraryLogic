@@ -1,6 +1,12 @@
 package service;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Scanner;
+
+import controller.AdminController;
+import model.Admin;
+import repository.AdminRepo;
 import service.Validator.*;
 import repository.AdminRepo.*;
 
@@ -12,11 +18,22 @@ public class AdminService {
     public static String enterEmail(boolean subStatus) {
 
         while (subStatus) {
-            System.out.println("Skriv ditt mail");
-            String pass = scan.next().toString().trim(); int num = 0;
 
-            if (pass.isEmpty()) {System.out.println("Skriv in något!");}
-            else {return pass;}
+            String email = scan.next().toString().trim(); int num = 0;
+
+            if (email.isEmpty()) {num = 1;}
+            else if (!Validator.isValidEmail(email)) {num = 2;}
+            else if (Validator.isValidEmail(email)) {num = 3;}
+
+            switch (num) {
+                case 1: System.out.println("Skriv ditt mail");
+                break;
+                case 2: System.out.println("Inte ett passande email!");
+                break;
+                case 3: System.out.println("Accepterat emajlet!");
+                return email;
+                default: System.out.println("Märkligt input...");
+            }
         }
         return null;
     }
@@ -24,20 +41,20 @@ public class AdminService {
 
         while (subStatus) {
             System.out.println("Skriv ditt lösenord");
-            String email = scan.next().toString().trim(); int num = 0;
+            String pass = scan.next().toString().trim(); int num = 0;
 
-            if (email.isEmpty()) {num = 1;}
-            else if (!Validator.isValidEmail(email)) {num = 2;} // if condition not met
-            else if (Validator.isValidEmail(email)) {num = 3;}  // if met
+            if (pass.isEmpty()) {num = 1;}
+            else if (!Validator.isValidPass(pass)) {num = 2;} // if condition not met
+            else if (Validator.isValidPass(pass)) {num = 3;}  // if met
 
             switch (num) {
                 case 1: System.out.println("Inget skrevs");
                     break;
-                case 2: System.out.println("Inget mejl skrevs");
+                case 2: System.out.println("Inga mellanslag och högst 12 bokstäver!");
                     break;
                 case 3: // accepted
-                    System.out.println("...Accepterat mejlet");
-                    return email; // no break so it ends
+                    System.out.println("...Accepterat lösenordet");
+                    return pass; // no break so it ends
                 default:
                     System.out.println("Märkligt input...");
             }
@@ -109,7 +126,7 @@ public class AdminService {
             while (active) {
 
 
-                System.out.println("Loading...");
+                System.out.println("Laddar...");
                 boolean active1 = true;
                 String valid1 = enterFirst(active1);
                 if (valid1 == null) {
@@ -131,4 +148,129 @@ public class AdminService {
             return null; // unfinished
         }
 
+        public static Admin validateLogin(boolean active) throws SQLException {
+
+            while (active) {
+
+
+                System.out.println("Laddar...");
+                boolean active1 = true;
+                String valid1 = enterFirst(active1);
+                while (valid1 == null) {
+                    enterEmail(active1);
+                }
+                Admin e = AdminRepo.verifyAdminEmail(valid1); // passing the value
+                if (e == null) {
+                    System.out.println("emajlet är ej registrerad");
+                    validateLogin(true); // starts over again
+                } // user does not advance unless passing this checkpoint
+
+                // only when it returns false is when you get to continue
+                boolean active2 = true;
+                String valid2 = enterPassword(active2);
+                while (valid2 == null) { // keep repeating unless a valid value returns
+                    enterPassword(active2);
+                    }
+                Admin p = AdminRepo.verifyAdminPass(valid2);
+
+                int choice; // just if
+                // check if the values you inputted get the same object...
+                if (e == p) { // objects need to be from the same admin
+                    System.out.println("Giltigt! Loggar in...");
+                    return e;// login has been validated
+                }
+                else {
+                    System.out.println("Fel lösenord, försök igen?");
+                    System.out.println("1-Ja");
+                    System.out.println("2-Nej");
+                    choice = scan.nextInt();
+
+                    switch (choice) {
+                        case 1: validateLogin(true); // start over
+                            break;
+                        case 2: active = false; return null; // method is over | login failed
+
+                        default: System.out.println("Oacceptabel input, utgår..."); active = false; // exiting anyway
+                    }
+                }
+        }
+            return null; // unfinished
+    }
+
+    public static void getActiveAdmins(boolean active) throws SQLException {
+        System.out.println("Hämtar...");
+
+        ArrayList<Admin> admins = new ArrayList<>();
+        while (active) {
+            try {admins = AdminRepo.getAllRegularAdmins();}
+            catch (SQLException e) {System.out.println("Fel:"+e.getMessage());}
+
+            if(admins != null) { // checkpoint
+                for (Admin a : admins) {
+                    System.out.println("--- "+a.getFirstName()+" "+a.getLastName()+", "+a.getEmail());}
+                active = false; // go out
+                AdminController.manageAdminsMenu(true);// go back
+            } // outputs everything
+            else {System.out.println("Fick inget tillbaka! Går tillbaka...");
+            active = false; AdminController.manageAdminsMenu(true);
+            }
+        }
+    }
+
+    public static void searchAdmin(boolean active) throws SQLException {
+
+        while (active) {
+            System.out.println("Skriv in fulla namnet");
+            System.out.println("Förnamn:");String first = scan.next().trim();
+            System.out.println("Efternamn:");String last = scan.next().trim();
+
+            System.out.println("Söker...");
+            Admin a = AdminRepo.searchAdmin(first, last);
+            if (a != null) { // means it returned something real
+                System.out.println("Hittad!");
+                System.out.println("--- " + a.getFirstName() + " " + a.getLastName() + ", " + a.getEmail());
+                active = false; AdminController.manageAdminsMenu(true);
+            } else {
+                System.out.println("Ej hittad! Går tillbaka...");
+                active = false; AdminController.manageAdminsMenu(true);
+            }
+        }
+    }
+
+    public static void checkAdmin(boolean active, String id) throws SQLException {
+
+        while (active) {
+            System.out.println("Hämtar...");
+            int e = Integer.parseInt(id);
+            Admin a = AdminRepo.checkAdmin(e);
+            if (a != null) { // means it returned something real
+                System.out.println("Dina detaljer:");
+                System.out.println("Admin:"+a.getId()+" - " + a.getFirstName() + " " + a.getLastName());
+                System.out.println("Email: "+a.getEmail()+" | Lösenord:"+a.getPassword()+" | Typ:"+a.getAdminType());
+                active = false; AdminController.manageAdminsMenu(true);
+            } else {
+                System.out.println("Nåt gick fel! Går tillbaka...");
+                active = false; AdminController.manageAdminsMenu(true);
+            }
+        }
+    }
+
+    public static void deleteAdmin(boolean active) throws SQLException {
+
+        while (active) {
+            System.out.println("Skriv in emailet av adminen du vill ta bort");
+            System.out.println("Förnamn:"); String email = scan.next().trim();
+
+            while (!Validator.isValidEmail(email)) {
+                System.out.println("Fel insättning, skriv ett passande email");
+                email = scan.next().trim();
+            }
+
+            System.out.println("Söker...");
+            AdminRepo.deleteAdmin(email);
+
+            active = false;
+            AdminController.manageAdminsMenu(true);
+        }
+    }
 }

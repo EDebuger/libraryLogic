@@ -4,13 +4,15 @@ public class Book {
 
     private int id;
     private String title;
+    private String isbn;
     private int yearPublished;
     private int totalCopies;
     private int availableCopies;
 
-    public Book(int id, String title, int yearPublished, int totalCopies, int availableCopies) {
+    public Book(int id, String title, String isbn, int yearPublished, int totalCopies, int availableCopies) {
         this.id = id;
         this.title = title;
+        this.isbn = isbn;
         this.yearPublished = yearPublished;
         this.totalCopies = totalCopies;
         this.availableCopies = availableCopies;
@@ -30,6 +32,14 @@ public class Book {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
     }
 
     public int getYearPublished() {
