@@ -39,17 +39,18 @@ public class AdminController {
                 case 1:
                     Admin p = AdminService.validateLogin(true);
                     if (p != null) { // if true
-                        if (p.getAdminType() == "regular") { id = String.valueOf(p.getId());
+                        if (p.getAdminType().equals("regular")) { id = String.valueOf(p.getId());
                             System.out.println("Du är inloggad! Välkommen admin " + p.getId() + "\nLaddar menyn...");
-                        active = false;
-                        loggedInAdminMenu(true); }
-                        else if (p.getAdminType() == "head") { id = String.valueOf(p.getId());
+                        active = false; loggedInAdminMenu(true); }
+
+                        else if (p.getAdminType().equals("head")) { id = String.valueOf(p.getId());
                             System.out.println("Du är inloggad! Välkommen huvudadmin " + p.getId() + "\nLaddar menyn...");
                             active = false;
                             loggedInAdminHeadMenu(true); }
-                    } else {
+                    }
+                    else {
                         System.out.println("Inloggning misslyckades");
-                        active = false; }// returns to menu with this
+                        active = false; MainMenu.menu(true);}// returns to menu with this
                         break;
 
                         case 0:
@@ -73,8 +74,8 @@ public class AdminController {
             System.out.println("5. Bokmeny");
             System.out.println("6. Radera en användare");
             System.out.println("7. Hantera admins");
-            System.out.println("8. Kontodetaljer");
-            System.out.println("9. Logga ut");
+            System.out.println("8. Logga ut");
+            System.out.println("9. Tillbaka till huvudmenyn");
             System.out.println("0. Avsluta programmet");
             System.out.println("Välj:");
 
@@ -82,25 +83,14 @@ public class AdminController {
             int choice = scan.nextInt();
 
             switch (choice) {
-                case 1:
+                case 1: AdminService.checkSelf(true,id);
                     break;
 
-                case 2: ArrayList<MemberDTO>  activeMembers = MemberRepo.getActiveMembers();
-                    if (activeMembers != null) { // it means we got a list back
-                        for (MemberDTO member: activeMembers) {
-                            member.toString(); // displays all | for now the data is not manipulated
-                        }
-                    } else {System.out.println("Finns ej aktiva användare");}
+                case 2: MemberService.showAllMembers();
                     break;
 
-                case 3: ArrayList<LoanDTO> activeLoans = LoanRepo.getActiveLoans();
-                    if (activeLoans != null) {
-                        for (LoanDTO loan : activeLoans) {
-                            System.out.println("Bok: ["+loan.getBookId()+"] "+loan.getLoanTitle()+" loaned by member "+loan.getMemberId()+" on "+loan.getLoanDate()+", due "+loan.getDueDate()); // displays them
-                        }
-                    }
+                case 3: LoanService.activeLoans();
                     break;
-
                 case 4: adminFineMenu(true);
                     break;
                 case 5: adminBookMenu(true);
@@ -109,12 +99,14 @@ public class AdminController {
                     break;
                 case 7: active = false; manageAdminsMenu(true);
                 break;
-                case 8: AdminService.checkAdmin(true,id);
-                case 9: System.out.println("Loggar ut...");
+                case 8: System.out.println("Loggar ut...");
                     id = ""; active = false; adminMenu(true);
                     break;
-                case 0: System.out.println("Går tillbaka...");
-                    active = false; MainMenu.menu(true);
+                case 9: System.out.println("Laddar huvudmenyn");
+                    id =""; active = false; MainMenu.menu(true);
+                    break;
+                case 0: System.out.println("Avslutar...");
+                    active = false;
                 default: System.out.println("Oacceptabel input!");
             }
         }
@@ -155,8 +147,8 @@ public class AdminController {
             System.out.println("4. Botmeny");
             System.out.println("5. Bokmeny");
             System.out.println("6. Radera en användare");
-            System.out.println("7. Kontodetaljer");
-            System.out.println("8. Logga ut");
+            System.out.println("7. Logga ut");
+            System.out.println("8. Tillbaka till huvudmenyn");
             System.out.println("0. Avsluta programmet");
             System.out.println("Välj:");
 
@@ -164,23 +156,13 @@ public class AdminController {
             int choice = scan.nextInt();
 
             switch (choice) {
-                case 1:
+                case 1: AdminService.checkSelf(true,id);
                 break;
 
-                case 2: ArrayList<MemberDTO>  activeMembers = MemberRepo.getActiveMembers();
-                    if (activeMembers != null) { // it means we got a list back
-                        for (MemberDTO member: activeMembers) {
-                            member.toString(); // displays all | for now the data is not manipulated
-                        }
-                    } else {System.out.println("Finns ej aktiva användare");}
+                case 2: MemberService.showAllMembers();
                     break;
 
-                case 3: ArrayList<LoanDTO> activeLoans = LoanRepo.getActiveLoans();
-                    if (activeLoans != null) {
-                        for (LoanDTO loan : activeLoans) {
-                            System.out.println("Bok: ["+loan.getBookId()+"] "+loan.getLoanTitle()+" loaned by member "+loan.getMemberId()+" on "+loan.getLoanDate()+", due "+loan.getDueDate()); // displays them
-                        }
-                    }
+                case 3: LoanService.activeLoans();
                     break;
 
                 case 4: adminFineMenu(true);
@@ -192,12 +174,16 @@ public class AdminController {
                 case 7: System.out.println("Loggar ut...");
                     id = ""; active = false; adminMenu(true);
                     break;
-                case 0: System.out.println("Går tillbaka...");
+                case 8: System.out.println("Laddar huvudmenyn");
+                    id =""; active = false; MainMenu.menu(true);
+                    break;
+                case 0: System.out.println("Avslutar...");
                 active = false; MainMenu.menu(true);
                 default: System.out.println("Oacceptabel input!");
             }
         }
     }
+
 
     public static void adminBookMenu(boolean active) throws SQLException {
 
@@ -209,27 +195,17 @@ public class AdminController {
             System.out.println("4. Ta bort en bok");
             System.out.println("5. Redigera en bok");
             System.out.println("6. Alternativ för kategorier");
-            System.out.println("0. Avsluta programmet");
+            System.out.println("0. Gå tillbaka");
             System.out.println("Välj:");
 
             Scanner scan = new Scanner(System.in);
             int choice = scan.nextInt();
 
             switch (choice) {
-                case 1: ArrayList<BookDTO>  allBooks = BookRepo.getAllBookDTOs();
-                    if (allBooks != null) { // it means we got a list back
-                        for (BookDTO book: allBooks) {
-                            book.toString(); // displays all | for now the data is not manipulated
-                        }
-                    } else {System.out.println("Fick inga böcker :(");}
+                case 1: BookService.showAllBooks();
                     break;
 
-                case 2: ArrayList<BookDTO>  availableBooks = BookRepo.getAvailableBookDTOs();
-                    if (availableBooks != null) { // it means we got a list back
-                        for (BookDTO book: availableBooks) {
-                            book.toString(); // displays all | for now the data is not manipulated
-                        }
-                    } else {System.out.println("Fick inga böcker :(");}
+                case 2: BookService.availableBookDTOs();
                     break;
 
                 case 3: try {BookService.addBook();} catch (RuntimeException e) {
@@ -243,7 +219,7 @@ public class AdminController {
 
                 case 5: System.out.println("Vilken bok vill du ändra?");
                 System.out.println("Skriv titel:"); String title = scan.next();
-                    Book book = BookService.findByTitle(title); // Retrieves first before you can change
+                    Book book = AdminService.findByTitle(title); // Retrieves first before you can change
                     try {editBookMenu(book, true);} catch (Exception e) {
                         throw new RuntimeException(e);
                     }
@@ -252,7 +228,8 @@ public class AdminController {
                 case 6: categoryMenu(true);
                 break;
                 case 0: System.out.println("Går tillbaka...");
-                    active = false; MainMenu.menu(true);
+                    active = false; if (id.equals(1)){loggedInAdminHeadMenu(true);}
+                    else {loggedInAdminMenu(true);}
                 default: System.out.println("Oacceptabel input!");
             }
         }
@@ -267,6 +244,7 @@ public class AdminController {
             System.out.println("2-ISBN");
             System.out.println("3-Utsläppsår");
             System.out.println("0-Gå ut");
+            System.out.println("Välj:");
 
             Scanner scan = new Scanner(System.in);
             int choice = scan.nextInt();
@@ -274,7 +252,9 @@ public class AdminController {
             switch (choice) {
                 case 1:
                     System.out.println("Ändra till:");
-                    try {book.setTitle(scan.nextLine().trim());} catch (RuntimeException e) {
+                    try {String t = scan.nextLine().trim(); int id = book.getId();
+                        AdminService.titleChange(id,t);
+                    } catch (RuntimeException e) {
                         throw new RuntimeException(e);
                     }
                     break;
@@ -284,7 +264,9 @@ public class AdminController {
                         System.out.println("Ogitltig ISBN! Skriv igen:");
                         isbn = scan.next().trim();
                     }
-                    try {book.setIsbn(isbn);System.out.println("ISBN ändrat!");} catch (RuntimeException e) {
+                    try {String i = scan.nextLine().trim(); int id = book.getId();
+                        AdminService.isbnChange(id,i);
+                    } catch (RuntimeException e) {
                         throw new RuntimeException(e);
                     }
                     break;
@@ -294,8 +276,8 @@ public class AdminController {
                         System.out.println("Ogiltigt år! Skriv igen:");
                         yea = scan.next();
                     }
-                    int year = Integer.parseInt(yea);
-                    book.setYearPublished(year);
+                    int y = scan.nextInt(); int id = book.getId();
+                    AdminService.yearChange(id,y);
                     break;
                 case 0: System.out.println("Går tillbaka...");
                 active = false; loggedInAdminMenu(true);
@@ -311,6 +293,7 @@ public class AdminController {
             System.out.println("2-Radera en kategori");
             System.out.println("3-Lägg till kategori för en produkt"); // Vill jag verkligen göra detta
             System.out.println("0-Gå tillbaka");
+            System.out.println("Välj:");
 
             Scanner scan = new Scanner(System.in);
             int choice = scan.nextInt();
@@ -319,7 +302,7 @@ public class AdminController {
             String descrip = "";
 
             switch (choice) {
-                case 1: // adding a category
+                case 1: // adding a category, keep some logic here to use the list
                     try {list = BookService.categoryList();} catch (SQLException e) {
                         System.out.println("Metodfel: " + e.getMessage());}
                     System.out.println("Existerande kategorier:");
@@ -359,6 +342,7 @@ public class AdminController {
             System.out.println("1. Se alla aktiva böter");
             System.out.println("2. Ta bort en aktiv bot");
             System.out.println("0. Gå tillbaka");
+            System.out.println("Välj:");
 
             Scanner scan = new Scanner(System.in);
             int choice = scan.nextInt();

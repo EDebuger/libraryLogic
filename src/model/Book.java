@@ -4,6 +4,8 @@ public class Book {
 
     private int id;
     private String title;
+    private String authorName;
+    private String category;
     private String isbn;
     private int yearPublished;
     private int totalCopies;
@@ -16,6 +18,34 @@ public class Book {
         this.yearPublished = yearPublished;
         this.totalCopies = totalCopies;
         this.availableCopies = availableCopies;
+    }
+
+    // includes everything
+    public Book(int id, String title, String authorName, String category, String isbn, int yearPublished, int totalCopies, int availableCopies) {
+        this.id = id;
+        this.title = title;
+        this.authorName = authorName;
+        this.category = category;
+        this.isbn = isbn;
+        this.yearPublished = yearPublished;
+        this.totalCopies = totalCopies;
+        this.availableCopies = availableCopies;
+    }
+
+    public String getAuthorName() {
+        return authorName;
+    }
+
+    public void setAuthorName(String authorName) {
+        this.authorName = authorName;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 
     public int getId() {
@@ -64,5 +94,19 @@ public class Book {
 
     public void setAvailableCopies(int availableCopies) {
         this.availableCopies = availableCopies;
+    }
+
+    @Override
+    public String toString() {
+        return "Book{" +
+                "id=" + id +
+                ", title='" + title + '\'' +
+                ", authorName='" + authorName + '\'' +
+                ", category='" + category + '\'' +
+                ", isbn='" + isbn + '\'' +
+                ", yearPublished=" + yearPublished +
+                ", totalCopies=" + totalCopies +
+                ", availableCopies=" + availableCopies +
+                '}';
     }
 }

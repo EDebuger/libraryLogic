@@ -5,8 +5,12 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 import controller.AdminController;
+import dto.BookDTO;
 import model.Admin;
+import model.Book;
 import repository.AdminRepo;
+import repository.AuthorRepo;
+import repository.BookRepo;
 import service.Validator.*;
 import repository.AdminRepo.*;
 
@@ -16,6 +20,7 @@ public class AdminService {
     static Scanner scan = new Scanner(System.in);
 
     public static String enterEmail(boolean subStatus) {
+        System.out.println("Skriv ditt email:");
 
         while (subStatus) {
 
@@ -26,11 +31,13 @@ public class AdminService {
             else if (Validator.isValidEmail(email)) {num = 3;}
 
             switch (num) {
-                case 1: System.out.println("Skriv ditt mail");
+                case 1: System.out.println("Skriv ditt email:");
                 break;
                 case 2: System.out.println("Inte ett passande email!");
+                 System.out.println("Skriv igen:!");
                 break;
                 case 3: System.out.println("Accepterat emajlet!");
+                 System.out.println("Fortsätter...");
                 return email;
                 default: System.out.println("Märkligt input...");
             }
@@ -39,8 +46,8 @@ public class AdminService {
     }
     public static String enterPassword(boolean subStatus) {
 
-        while (subStatus) {
             System.out.println("Skriv ditt lösenord");
+        while (subStatus) {
             String pass = scan.next().toString().trim(); int num = 0;
 
             if (pass.isEmpty()) {num = 1;}
@@ -55,8 +62,7 @@ public class AdminService {
                 case 3: // accepted
                     System.out.println("...Accepterat lösenordet");
                     return pass; // no break so it ends
-                default:
-                    System.out.println("Märkligt input...");
+                default: System.out.println("Märkligt input...");
             }
             // continue loop until valid or change subStatus externally
         }
@@ -152,13 +158,14 @@ public class AdminService {
 
             while (active) {
 
-
                 System.out.println("Laddar...");
                 boolean active1 = true;
-                String valid1 = enterFirst(active1);
-                while (valid1 == null) {
-                    enterEmail(active1);
+                String valid1 = enterEmail(active1);
+                while (!Validator.isValidEmail(valid1)) {
+                   valid1 = enterEmail(active1);
                 }
+
+                System.out.println("Skickar "+valid1+" till databasen");
                 Admin e = AdminRepo.verifyAdminEmail(valid1); // passing the value
                 if (e == null) {
                     System.out.println("emajlet är ej registrerad");
@@ -168,16 +175,19 @@ public class AdminService {
                 // only when it returns false is when you get to continue
                 boolean active2 = true;
                 String valid2 = enterPassword(active2);
-                while (valid2 == null) { // keep repeating unless a valid value returns
-                    enterPassword(active2);
+                while (!Validator.isValidPass(valid2)) {// keep repeating unless a valid value returns
+                    System.out.println("Ovaliderat! Kör om...");
+                    valid2 = enterPassword(active2);
                     }
-                Admin p = AdminRepo.verifyAdminPass(valid2);
+
+                System.out.println("Skickar "+valid2+" till databasen");
+                Admin p = AdminRepo.verifyAdminPass(valid1,valid2);
 
                 int choice; // just if
                 // check if the values you inputted get the same object...
-                if (e == p) { // objects need to be from the same admin
+                if (p != null) { // objects need to be from the same admin
                     System.out.println("Giltigt! Loggar in...");
-                    return e;// login has been validated
+                    return p;// login has been validated
                 }
                 else {
                     System.out.println("Fel lösenord, försök igen?");
@@ -237,7 +247,7 @@ public class AdminService {
         }
     }
 
-    public static void checkAdmin(boolean active, String id) throws SQLException {
+    public static void checkSelf(boolean active, String id) throws SQLException {
 
         while (active) {
             System.out.println("Hämtar...");
@@ -247,10 +257,10 @@ public class AdminService {
                 System.out.println("Dina detaljer:");
                 System.out.println("Admin:"+a.getId()+" - " + a.getFirstName() + " " + a.getLastName());
                 System.out.println("Email: "+a.getEmail()+" | Lösenord:"+a.getPassword()+" | Typ:"+a.getAdminType());
-                active = false; AdminController.manageAdminsMenu(true);
+                active = false; AdminController.loggedInAdminMenu(true);
             } else {
                 System.out.println("Nåt gick fel! Går tillbaka...");
-                active = false; AdminController.manageAdminsMenu(true);
+                active = false; AdminController.loggedInAdminMenu(true);
             }
         }
     }
@@ -273,4 +283,31 @@ public class AdminService {
             AdminController.manageAdminsMenu(true);
         }
     }
+
+    public static Book findByTitle(String search) throws SQLException {
+
+            Book book = AdminRepo.searchByTitle(search);
+            if (book != null) {
+                System.out.println("Resultat:");
+                System.out.println(book.getTitle()+" av "+book.getAuthorName()+" | "+book.getCategory()+": "+"Tillgängliga - "+book.getAvailableCopies());
+                return book;
+            } else {System.out.println("Inget hittades"); return null; }
+        }
+
+        public static void titleChange(int id,String t) throws SQLException {
+
+        AdminRepo.changeTitle(id,t);
+        AdminController.adminBookMenu(true);
+        }
+        public static void isbnChange(int id,String i) throws SQLException {
+
+        AdminRepo.changeIsbn(id,i);
+        AdminController.adminBookMenu(true);
+        }
+        public static void yearChange(int id,int y) throws SQLException {
+
+        AdminRepo.changeYear(id,y);
+        AdminController.adminBookMenu(true);
+        }
 }
+
