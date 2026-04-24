@@ -257,54 +257,138 @@ public class BookRepo {
         }
         return null;
     }
-    public static void addBook(String title, String isbn, String first, String last, String category, int year, int total) throws SQLException {
-        // i can't believe i manually coded this shit
-        String sql = "-- 1) Insert book\n" +
-                "INSERT INTO books (title, isbn, year_published, total_copies, available_copies)\n" +
-                "VALUES (?, ?, ?, ?, ?);\n" +
-                "-- 2) capture new book id\n" +
-                "SET @book_id = LAST_INSERT_ID();\n" +
-                "-- 3) link book to category (category name bound as ?)\n" +
-                "INSERT INTO book_categories (book_id, category_id)\n" +
-                "VALUES (@book_id, (SELECT id FROM categories WHERE name = ?));\n" +
-                "-- 4) ensure author exists (bind first_name, last_name twice: once for insert-check, once for id lookup)\n" +
-                "INSERT INTO authors (first_name, last_name)\n" +
-                "SELECT ?, ?\n" + //6,7
-                "FROM DUAL\n" +
-                "WHERE NOT EXISTS (\n" +
-                "SELECT 1 FROM authors WHERE first_name = ? AND last_name = ?\n" + //8,9
-                ");\n" +
-                "-- 5) get author id\n" +
-                "SET @author_id =\n" +
-                "(SELECT id FROM authors WHERE first_name = ? AND last_name = ? LIMIT 1);\n" + //10,11
-                "-- 6) link book and author\n" +
-                "INSERT INTO book_authors (book_id, author_id) \n" +
-                "VALUES (@book_id, @author_id);\n";
-        // try with resources
-        try (Connection conn = DatabaseConnector.getConnection();
-        PreparedStatement stmt = conn.prepareStatement(sql)) {
-            conn.setAutoCommit(false);
-            // BIG OPERATION
-        stmt.setString(1,title);
-        stmt.setString(2,isbn);
-        stmt.setInt(3,year);
-        stmt.setInt(4,total);
-        stmt.setString(5,category); // for the junction table
-        stmt.setString(6,first); // inserting into authors table
-        stmt.setString(7,last); //  no exception handling if author already exists
-        stmt.setString(8,first); // get the id of the author we used as param
-        stmt.setString(9,last);
-        stmt.setString(10,first);
-        stmt.setString(11,last);
-            int rs = stmt.executeUpdate();
-            if (rs==1) { conn.commit(); // checks if it actually got put in
-                System.out.println("Bok: "+title+" blev inlagd");
-            } else {conn.rollback();}
+//    public static void addBook(String title, String isbn, String first, String last, String category, int year, int total) throws SQLException {
+//        // i can't believe i manually coded this shit
+//        String sql = "-- 1) Insert book\n" +
+//                "INSERT INTO books (title, isbn, year_published, total_copies, available_copies)\n" +
+//                " VALUES (?, ?, ?, ?, ?);\n" +
+//                "-- 2) capture new book id\n" +
+//                " SET @book_id = LAST_INSERT_ID();\n" +
+//                "-- 3) link book to category (category name bound as ?)\n" +
+//                " INSERT INTO book_categories (book_id, category_id)\n" +
+//                " VALUES (@book_id, (SELECT id FROM categories WHERE name = ?));\n" +
+//                "-- 4) ensure author exists (bind first_name, last_name twice: once for insert-check, once for id lookup)\n" +
+//                " INSERT INTO authors (first_name, last_name)\n" +
+//                " SELECT ?, ?\n" + //6,7
+//                " FROM DUAL\n" +
+//                " WHERE NOT EXISTS (\n" +
+//                " SELECT 1 FROM authors WHERE first_name = ? AND last_name = ?\n" + //8,9
+//                ");\n" +
+//                "-- 5) get author id\n" +
+//                " SET @author_id =\n" +
+//                " (SELECT id FROM authors WHERE first_name = ? AND last_name = ? LIMIT 1);\n" + //10,11
+//                "-- 6) link book and author\n" +
+//                " INSERT INTO book_authors (book_id, author_id) \n" +
+//                " VALUES (@book_id, @author_id);\n";
+//        // try with resources
+//        try (Connection conn = DatabaseConnector.getConnection();
+//        PreparedStatement stmt = conn.prepareStatement(sql)) {
+//            conn.setAutoCommit(false);
+//            // BIG OPERATION
+//        stmt.setString(1,title);
+//        stmt.setString(2,isbn);
+//        stmt.setInt(3,year);
+//        stmt.setInt(4,total);
+//        stmt.setInt(5,total); // for the junction table
+//        stmt.setString(6,category); // inserting into authors table
+//        stmt.setString(7,first); //  no exception handling if author already exists
+//        stmt.setString(8,last); // get the id of the author we used as param
+//        stmt.setString(9,first);
+//        stmt.setString(10,last);
+//        stmt.setString(11,first);
+//        stmt.setString(12,last);
+//            int rs = stmt.executeUpdate();
+//            if (rs==1) { conn.commit(); // checks if it actually got put in
+//                System.out.println("Bok: "+title+" blev inlagd");
+//            } else {conn.rollback();}
+//
+//        } catch (SQLException e) {
+//            System.out.println("Fel: "+e.getMessage());
+//        }
+//    } OLD VERSION
 
-        } catch (SQLException e) {
-            System.out.println("Fel: "+e.getMessage());
+    // NEW VERSION
+    public static void addBook(String title, String isbn, String first, String last, String category, int year, int total) throws SQLException {
+        String insertBookSql = "INSERT INTO books (title, isbn, year_published, total_copies, available_copies) VALUES (?, ?, ?, ?, ?)";
+        String getCategoryIdSql = "SELECT id FROM categories WHERE name = ? LIMIT 1";
+        String insertBookCategorySql = "INSERT INTO book_categories (book_id, category_id) VALUES (?, ?)";
+        String insertAuthorIfNotExistsSql = "INSERT INTO authors (first_name, last_name) " +
+                "SELECT ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM authors WHERE first_name = ? AND last_name = ?)";
+        String getAuthorIdSql = "SELECT id FROM authors WHERE first_name = ? AND last_name = ? LIMIT 1";
+        String insertBookAuthorSql = "INSERT INTO book_authors (book_id, author_id) VALUES (?, ?)";
+
+        try (Connection conn = DatabaseConnector.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                // 1) insert book
+                try (PreparedStatement ps = conn.prepareStatement(insertBookSql, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, title);
+                    ps.setString(2, isbn);
+                    ps.setInt(3, year);
+                    ps.setInt(4, total);
+                    ps.setInt(5, total);
+                    if (ps.executeUpdate() != 1) throw new SQLException("Failed to insert book");
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (!keys.next()) throw new SQLException("Failed to get book id");
+                        int bookId = keys.getInt(1);
+
+                        // 2) get category id
+                        int categoryId;
+                        try (PreparedStatement psCat = conn.prepareStatement(getCategoryIdSql)) {
+                            psCat.setString(1, category);
+                            try (ResultSet rsCat = psCat.executeQuery()) {
+                                if (!rsCat.next()) throw new SQLException("Category not found: " + category);
+                                categoryId = rsCat.getInt("id");
+                            }
+                        }
+
+                        // 3) insert book_categories
+                        try (PreparedStatement psBc = conn.prepareStatement(insertBookCategorySql)) {
+                            psBc.setInt(1, bookId);
+                            psBc.setInt(2, categoryId);
+                            if (psBc.executeUpdate() != 1) throw new SQLException("Failed to link book to category");
+                        }
+
+                        // 4) ensure author exists
+                        try (PreparedStatement psAuthorIns = conn.prepareStatement(insertAuthorIfNotExistsSql)) {
+                            psAuthorIns.setString(1, first);
+                            psAuthorIns.setString(2, last);
+                            psAuthorIns.setString(3, first);
+                            psAuthorIns.setString(4, last);
+                            psAuthorIns.executeUpdate();
+                        }
+
+                        // 5) get author id
+                        int authorId;
+                        try (PreparedStatement psGetAuthor = conn.prepareStatement(getAuthorIdSql)) {
+                            psGetAuthor.setString(1, first);
+                            psGetAuthor.setString(2, last);
+                            try (ResultSet rsA = psGetAuthor.executeQuery()) {
+                                if (!rsA.next()) throw new SQLException("Failed to get author id");
+                                authorId = rsA.getInt("id");
+                            }
+                        }
+
+                        // 6) link book and author
+                        try (PreparedStatement psBa = conn.prepareStatement(insertBookAuthorSql)) {
+                            psBa.setInt(1, bookId);
+                            psBa.setInt(2, authorId);
+                            if (psBa.executeUpdate() != 1) throw new SQLException("Failed to link book and author");
+                        }
+                    }
+                }
+
+                conn.commit();
+                System.out.println("Bok: " + title + " blev inlagd");
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
     }
+
 
     public static ArrayList<BookDTO> getAvailableBookDTOs() throws SQLException {
         ArrayList<BookDTO> books = new ArrayList<>();

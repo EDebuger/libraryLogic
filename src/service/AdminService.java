@@ -287,7 +287,7 @@ public class AdminService {
     public static Book findByTitle(String search) throws SQLException {
 
             Book book = AdminRepo.searchByTitle(search);
-            if (book != null) {
+            if (book.getId()>0) {
                 System.out.println("Resultat:");
                 System.out.println(book.getTitle()+" av "+book.getAuthorName()+" | "+book.getCategory()+": "+"Tillgängliga - "+book.getAvailableCopies());
                 return book;

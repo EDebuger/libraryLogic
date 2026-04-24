@@ -30,7 +30,9 @@ public class LoanService {
         ArrayList<LoanDTO> activeLoans = LoanRepo.getMyActiveLoans(i);
         if (!activeLoans.isEmpty()) {
             for (LoanDTO loan : activeLoans) {
-                System.out.println("Lån "+loan.getLoanId()+" - Bok: ["+loan.getBookId()+"] "+loan.getLoanTitle()+" loaned by member "+loan.getMemberId()+" on "+loan.getLoanDate()+", due "+loan.getDueDate()); // displays them
+                System.out.println("Lån "+loan.getLoanId()+" - Bok: ["+loan.getBookId()+"] "+loan.getLoanTitle()); // displays them
+            System.out.println("  loaned by member "+loan.getMemberId()+" on "+loan.getLoanDate()+", due "+loan.getDueDate());
+            System.out.println("");
             }
         } else {System.out.println("Finns ej aktiva lån");}
 

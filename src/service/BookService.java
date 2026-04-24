@@ -24,8 +24,9 @@ public class BookService {
             if (!books.isEmpty()) {
             for (BookDTO book : books) {
                 book.setAuthorName(AuthorRepo.findByBookId(book.getId())); // gives an arraylist of authors
-                book.setCategoryName(CategoryRepo.findByBookId(book.getId())); // same thing but of categories
+                book.setCategoryName(CategoryRepo.findByBookId(book.getId())); // same thing but for categories
                 System.out.println(book.getTitle()+" av "+book.getAuthorName()+": "+"Tillgängliga - "+book.areAvailable());}
+            System.out.println("");
         } else {System.out.println("Inga resultat");} }
     }
 
@@ -48,12 +49,14 @@ public class BookService {
         while (!Validator.isValidISBN(isbn)) { // 'while' instead of 'if' in case they keep screwing up
             System.out.println("Ogiltig input! Sätt in en rikitg ISBN:"); isbn = scan.next();}
 
-        System.out.println("Författare förnamn:"); String first = scan.next().trim();
-        System.out.println("Författare efternamn:"); String last = scan.next().trim();
+        System.out.println("Författare förnamn:"); String first = scan.nextLine().trim();
+        System.out.println("Författare efternamn:"); String last = scan.nextLine().trim();
         System.out.println("Kategori:"); String category = scan.nextLine().trim();
 
-        System.out.println("Året publiserat:"); int year = scan.nextInt();
-        System.out.println("Totala kopior:"); int total = scan.nextInt();
+        System.out.println("Året publiserat:"); String y = scan.nextLine();
+        System.out.println("Totala kopior:"); String t = scan.nextLine();
+        int year = Integer.parseInt(y);
+        int total = Integer.parseInt(t);
 
         System.out.println("Processerar...");
 
@@ -136,8 +139,9 @@ public class BookService {
             for (BookDTO book: availableBooks) {
                 book.setAuthorName(AuthorRepo.findByBookId(book.getId())); // gives an arraylist of authors
                 System.out.println(book.getId()+"] "+book.getTitle()+" av "+book.getAuthorName()+" | "+book.getCategory()+": "+"Tillgängliga - "+book.areAvailable());
+                System.out.println("");
             }
-        } else {System.out.println("Fick inga böcker :(");}
+        } else {System.out.println("Fick inga böcker ");}
     }
 
 //    public abstract class Category { i don't really know how to do abstract classes yet

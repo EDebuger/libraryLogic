@@ -23,7 +23,7 @@ public class Validator {
         return phone.matches("0\\d{2}[- ]?\\d{3}[- ]?\\d{2}[- ]?\\d{2}");
     }
     public static boolean isValidISBN(String isbn) {
-        return isbn.matches("^[0-9]{3}-[0-9]-[0-9]{3}-[0-9]{5}-[0-9]$\n");
+        return isbn.matches("^[0-9]{3}-[0-9]-[0-9]{3}-[0-9]{5}-[0-9]$");
     }
 
     public static boolean isValidYear(String year) {

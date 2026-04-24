@@ -152,7 +152,7 @@ public class AdminRepo {
                     "JOIN categories cat ON c.category_id = cat.id \n" +
                     "JOIN book_authors ba ON b.id = ba.book_id \n" +
                     "JOIN authors a ON ba.author_id = a.id \n" +
-                    "WHERE b.title LIKE %?% \n" +
+                    "WHERE b.title=? \n" +
                     "GROUP BY b.id, b.title, cat.name \n" +
                     "ORDER BY b.title ASC;\n";
         // try with resources
@@ -170,7 +170,6 @@ public class AdminRepo {
                 rs.getInt("total_copies"),
                 rs.getInt("available_copies"));
             }
-
         } catch (SQLException e) {
             System.out.println("Fel: "+e.getMessage());
         }
