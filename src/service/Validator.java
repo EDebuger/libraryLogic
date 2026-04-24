@@ -10,6 +10,9 @@ public class Validator {
     public static boolean isValidName(String name) {
         return name.matches("^[\\p{L}]{1,15}$");
     }
+    public static boolean isValidPass(String pass) {
+        return pass.matches("^(?=\\S+$).{12,}$"); // no whitespace allowed, 12 characters max
+    }
 
     // these below are best for login
     public static boolean isValidEmail(String email) {
@@ -19,7 +22,15 @@ public class Validator {
     public static boolean isValidPhone(String phone) {
         return phone.matches("0\\d{2}[- ]?\\d{3}[- ]?\\d{2}[- ]?\\d{2}");
     }
+    public static boolean isValidISBN(String isbn) {
+        return isbn.matches("^[0-9]{3}-[0-9]-[0-9]{3}-[0-9]{5}-[0-9]$\n");
+    }
 
+    public static boolean isValidYear(String year) {
+        return year.matches("^[12][0-9]{3}$");
+    }
+
+    // just to check if it's solely a number
     public static boolean isNumeric(String input) {
         return input.matches("\\d+");
     }

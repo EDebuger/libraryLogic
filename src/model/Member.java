@@ -25,6 +25,13 @@ public class Member {
        this.status = status;
        this.password = password;
     }
+    public Member (int id, String email, String membershipType, String status, String password) {
+       this.id = id;
+       this.email = email;
+       this.membershipType = membershipType;
+       this.status = status;
+       this.password = password;
+    }
 
     public int getId() {
         return id;
@@ -88,5 +95,19 @@ public class Member {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    @Override
+    public String toString() {
+        return "Member{" +
+                "id=" + id +
+                ", firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", email='" + email + '\'' +
+                ", membershipDate=" + membershipDate +
+                ", membershipType='" + membershipType + '\'' +
+                ", status='" + status + '\'' +
+                ", password='" + password + '\'' +
+                '}';
     }
 }

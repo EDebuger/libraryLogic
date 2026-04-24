@@ -9,7 +9,6 @@ public class Admin {
     private String password;
     private String adminType;
 
-    public enum type { HEAD, REGULAR}
 
     // everything
     public Admin(int id, String firstName, String lastName, String email, String password, String adminType) {
